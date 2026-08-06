@@ -1,4 +1,4 @@
-const CACHE = 'diario-financeiro-v1';
+const CACHE = 'diario-financeiro-v2-camera';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
