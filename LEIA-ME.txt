@@ -1,0 +1,27 @@
+DIÁRIO FINANCEIRO — COMO INSTALAR
+
+1. Para testar no computador:
+   - Abra o arquivo index.html no navegador.
+
+2. Para instalar corretamente no celular:
+   - Hospede os arquivos em um endereço HTTPS.
+   - Serviços simples: GitHub Pages, Netlify, Vercel ou servidor próprio.
+   - Abra o endereço no celular.
+   - Android/Chrome: menu do navegador > "Adicionar à tela inicial" ou botão de instalação.
+   - iPhone/Safari: botão Compartilhar > "Adicionar à Tela de Início".
+
+RECURSOS
+- Cadastro rápido de produto, valor, forma de pagamento, categoria e data.
+- Resumo diário, mensal e anual.
+- Calendário com gastos por dia.
+- Relatórios por mês, ano, categoria e forma de pagamento.
+- Limite diário, mensal ou anual.
+- Aviso ao atingir o limite.
+- Exportação e importação de backup em CSV.
+- Funcionamento offline após a primeira abertura.
+
+IMPORTANTE
+- Os dados ficam salvos somente no aparelho/navegador em que o aplicativo foi usado.
+- Apagar dados do navegador pode apagar os registros.
+- Faça backup pelo menu Ajustes.
+- Notificações em segundo plano não são garantidas sem um servidor. O aviso funciona quando um novo gasto é registrado.

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Diário Financeiro" />
+  <title>Diário Financeiro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --primary:#111827;
+      --primary2:#374151;
+      --border:#e5e7eb;
+      --danger:#b91c1c;
+      --success:#047857;
+      --warning:#b45309;
+      --shadow:0 10px 28px rgba(17,24,39,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      -webkit-tap-highlight-color:transparent;
+    }
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 14px calc(88px + env(safe-area-inset-bottom))}
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:18px 2px 12px;
+    }
+    h1{font-size:1.35rem;margin:0}
+    .subtitle{font-size:.86rem;color:var(--muted);margin-top:4px}
+    .icon-btn{
+      border:0;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);
+    }
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:16px;margin-bottom:14px;
+    }
+    .label{display:block;font-size:.82rem;font-weight:700;margin:0 0 6px;color:var(--primary2)}
+    input,select{
+      width:100%;border:1px solid var(--border);border-radius:13px;padding:13px 12px;background:#fff;color:var(--text);
+      outline:none;
+    }
+    input:focus,select:focus{border-color:#9ca3af;box-shadow:0 0 0 3px rgba(156,163,175,.18)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .mt{margin-top:12px}
+    .primary{
+      width:100%;border:0;border-radius:14px;background:var(--primary);color:#fff;padding:14px;font-weight:800;
+    }
+    .secondary{
+      border:1px solid var(--border);background:#fff;color:var(--text);border-radius:12px;padding:11px 12px;font-weight:700;
+    }
+    .danger{color:var(--danger)}
+    .summary{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
+    }
+    .stat{
+      background:#f9fafb;border:1px solid var(--border);border-radius:14px;padding:12px;
+    }
+    .stat span{display:block;color:var(--muted);font-size:.74rem}
+    .stat strong{display:block;margin-top:5px;font-size:.95rem}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .section-title h2{font-size:1rem;margin:0}
+    .expense{
+      display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);
+    }
+    .expense:last-child{border-bottom:0}
+    .expense-title{font-weight:800}
+    .expense-meta{font-size:.78rem;color:var(--muted);margin-top:3px}
+    .expense-value{font-weight:900;text-align:right}
+    .expense-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+    .mini{border:0;background:#f3f4f6;border-radius:9px;padding:6px 8px;font-size:.72rem}
+    .empty{text-align:center;color:var(--muted);padding:24px 8px}
+    .bottom-nav{
+      position:fixed;left:50%;bottom:0;transform:translateX(-50%);
+      width:min(720px,100%);display:grid;grid-template-columns:repeat(4,1fr);
+      background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+      border-top:1px solid var(--border);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20;
+    }
+    .nav-btn{
+      border:0;background:transparent;border-radius:12px;padding:8px 4px;color:var(--muted);font-size:.72rem;font-weight:700;
+    }
+    .nav-btn b{display:block;font-size:1.15rem;margin-bottom:2px}
+    .nav-btn.active{background:#f3f4f6;color:var(--text)}
+    .view{display:none}
+    .view.active{display:block}
+    .calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+    .dow{text-align:center;font-size:.72rem;color:var(--muted);padding:4px 0}
+    .day{
+      min-height:68px;border:1px solid var(--border);border-radius:11px;padding:7px 5px;background:#fff;
+      display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .day.muted{opacity:.34}
+    .day.today{outline:2px solid var(--primary)}
+    .day.has-expense{background:#f9fafb}
+    .day-num{font-weight:800;font-size:.8rem}
+    .day-total{font-size:.66rem;color:var(--danger);font-weight:800;word-break:break-word}
+    .bar-row{margin-bottom:12px}
+    .bar-label{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px}
+    .bar{height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+    .bar > div{height:100%;background:var(--primary);border-radius:999px}
+    .settings-row{margin-bottom:13px}
+    .notice{
+      padding:12px;border-radius:13px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:.82rem;
+    }
+    dialog{
+      border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 28px);box-shadow:0 24px 70px rgba(0,0,0,.25);
+    }
+    dialog::backdrop{background:rgba(0,0,0,.45)}
+    .dialog-body{padding:18px}
+    .dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+    @media(max-width:520px){
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .summary{grid-template-columns:1fr}
+      .calendar-grid{gap:3px}
+      .day{min-height:60px;padding:5px 4px}
+      .day-total{font-size:.6rem}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Diário Financeiro</h1>
+        <div class="subtitle" id="todayLabel"></div>
+      </div>
+      <button class="icon-btn" id="installBtn" hidden title="Instalar aplicativo">⬇️</button>
+    </header>
+
+    <section id="homeView" class="view active">
+      <div class="card">
+        <label class="label" for="product">Produto ou descrição</label>
+        <input id="product" maxlength="80" placeholder="Ex.: Mercado, combustível..." autocomplete="off" />
+
+        <div class="grid-2 mt">
+          <div>
+            <label class="label" for="amount">Preço em reais</label>
+            <input id="amount" inputmode="decimal" placeholder="R$ 0,00" />
+          </div>
+          <div>
+            <label class="label" for="payment">Forma de pagamento</label>
+            <select id="payment">
+              <option>PIX</option>
+              <option>Débito</option>
+              <option>Crédito</option>
+              <option>Dinheiro</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2 mt">
+          <div>
+            <label class="label" for="category">Categoria</label>
+            <select id="category">
+              <option>Alimentação</option>
+              <option>Mercado</option>
+              <option>Transporte</option>
+              <option>Moradia</option>
+              <option>Saúde</option>
+              <option>Lazer</option>
+              <option>Educação</option>
+              <option>Assinaturas</option>
+              <option>Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="date">Data</label>
+            <input id="date" type="date" />
+          </div>
+        </div>
+
+        <button class="primary mt" id="saveExpense">Salvar gasto</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Resumo</h2></div>
+        <div class="summary">
+          <div class="stat"><span>Hoje</span><strong id="todayTotal">R$ 0,00</strong></div>
+          <div class="stat"><span>Este mês</span><strong id="monthTotal">R$ 0,00</strong></div>
+          <div class="stat"><span>Este ano</span><strong id="yearTotal">R$ 0,00</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Gastos recentes</h2>
+          <button class="secondary" id="clearFiltersBtn" hidden>Limpar filtro</button>
+        </div>
+        <div id="expenseList"></div>
+      </div>
+    </section>
+
+    <section id="calendarView" class="view">
+      <div class="card">
+        <div class="calendar-head">
+          <button class="secondary" id="prevMonth">‹</button>
+          <strong id="calendarTitle"></strong>
+          <button class="secondary" id="nextMonth">›</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div class="card">
+        <div class="section-title"><h2>Gastos do mês</h2></div>
+        <div id="calendarMonthTotal" style="font-size:1.55rem;font-weight:900"></div>
+      </div>
+    </section>
+
+    <section id="reportsView" class="view">
+      <div class="card">
+        <div class="section-title"><h2>Relatórios</h2></div>
+        <div class="grid-2">
+          <div>
+            <label class="label" for="reportMonth">Mês</label>
+            <input type="month" id="reportMonth" />
+          </div>
+          <div>
+            <label class="label" for="reportYear">Ano</label>
+            <select id="reportYear"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Totais</h2></div>
+        <div class="summary">
+          <div class="stat"><span>Mês selecionado</span><strong id="reportMonthTotal">R$ 0,00</strong></div>
+          <div class="stat"><span>Ano selecionado</span><strong id="reportYearTotal">R$ 0,00</strong></div>
+          <div class="stat"><span>Total geral</span><strong id="grandTotal">R$ 0,00</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Por categoria</h2></div>
+        <div id="categoryReport"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Por pagamento</h2></div>
+        <div id="paymentReport"></div>
+      </div>
+    </section>
+
+    <section id="settingsView" class="view">
+      <div class="card">
+        <div class="section-title"><h2>Limite de gastos</h2></div>
+        <div class="settings-row">
+          <label class="label" for="limitPeriod">Período do limite</label>
+          <select id="limitPeriod">
+            <option value="month">Mensal</option>
+            <option value="day">Diário</option>
+            <option value="year">Anual</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label class="label" for="spendingLimit">Avisar ao atingir</label>
+          <input id="spendingLimit" inputmode="decimal" placeholder="R$ 0,00" />
+        </div>
+        <button class="primary" id="saveSettings">Salvar limite</button>
+        <div class="notice mt">
+          O aviso aparece ao registrar um gasto que atinja ou ultrapasse o limite. As notificações do sistema dependem da permissão do navegador.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Backup</h2></div>
+        <div class="grid-2">
+          <button class="secondary" id="exportCsv">Exportar CSV</button>
+          <button class="secondary" id="importCsvBtn">Importar CSV</button>
+        </div>
+        <input type="file" id="importCsv" accept=".csv,text/csv" hidden />
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Dados</h2></div>
+        <button class="secondary danger" id="deleteAll">Apagar todos os gastos</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="homeView"><b>＋</b>Lançar</button>
+    <button class="nav-btn" data-view="calendarView"><b>▦</b>Calendário</button>
+    <button class="nav-btn" data-view="reportsView"><b>▥</b>Relatórios</button>
+    <button class="nav-btn" data-view="settingsView"><b>⚙</b>Ajustes</button>
+  </nav>
+
+  <dialog id="dayDialog">
+    <div class="dialog-body">
+      <div class="section-title"><h2 id="dayDialogTitle"></h2></div>
+      <div id="dayDialogList"></div>
+      <div class="dialog-actions">
+        <button class="secondary" onclick="document.getElementById('dayDialog').close()">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'diarioFinanceiro.expenses.v1';
+  const SETTINGS_KEY = 'diarioFinanceiro.settings.v1';
+
+  let expenses = loadJson(STORAGE_KEY, []);
+  let settings = loadJson(SETTINGS_KEY, { limit: 0, period: 'month' });
+  let calendarDate = new Date();
+  let filteredDate = null;
+  let deferredPrompt = null;
+
+  const $ = (id) => document.getElementById(id);
+  const money = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' });
+  const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle:'full' });
+  const monthFmt = new Intl.DateTimeFormat('pt-BR', { month:'long', year:'numeric' });
+
+  function loadJson(key, fallback){
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  }
+
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+    renderAll();
+  }
+
+  function saveSettingsData(){
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  function localISO(date = new Date()){
+    const y = date.getFullYear();
+    const m = String(date.getMonth()+1).padStart(2,'0');
+    const d = String(date.getDate()).padStart(2,'0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseCurrency(value){
+    if(typeof value === 'number') return value;
+    const cleaned = String(value).trim()
+      .replace(/\s/g,'')
+      .replace(/R\$/gi,'')
+      .replace(/\./g,'')
+      .replace(',','.')
+      .replace(/[^\d.-]/g,'');
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+  }
+
+  function csvEscape(value){
+    const s = String(value ?? '');
+    return '"' + s.replace(/"/g,'""') + '"';
+  }
+
+  function normalizeText(s){
+    return String(s ?? '').trim();
+  }
+
+  function sum(list){ return list.reduce((acc, item) => acc + Number(item.amount || 0), 0); }
+
+  function byDate(date){ return expenses.filter(e => e.date === date); }
+
+  function monthKey(date){ return date.slice(0,7); }
+  function yearKey(date){ return date.slice(0,4); }
+
+  function renderSummary(){
+    const today = localISO();
+    const currentMonth = today.slice(0,7);
+    const currentYear = today.slice(0,4);
+    $('todayTotal').textContent = money.format(sum(expenses.filter(e => e.date === today)));
+    $('monthTotal').textContent = money.format(sum(expenses.filter(e => monthKey(e.date) === currentMonth)));
+    $('yearTotal').textContent = money.format(sum(expenses.filter(e => yearKey(e.date) === currentYear)));
+  }
+
+  function renderList(){
+    let list = [...expenses].sort((a,b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+    if(filteredDate) list = list.filter(e => e.date === filteredDate);
+
+    $('clearFiltersBtn').hidden = !filteredDate;
+    if(!list.length){
+      $('expenseList').innerHTML = `<div class="empty">${filteredDate ? 'Nenhum gasto neste dia.' : 'Nenhum gasto registrado.'}</div>`;
+      return;
+    }
+
+    $('expenseList').innerHTML = list.slice(0, 100).map(e => `
+      <div class="expense">
+        <div>
+          <div class="expense-title">${escapeHtml(e.product)}</div>
+          <div class="expense-meta">${formatDate(e.date)} · ${escapeHtml(e.category)} · ${escapeHtml(e.payment)}</div>
+        </div>
+        <div>
+          <div class="expense-value">${money.format(e.amount)}</div>
+          <div class="expense-actions">
+            <button class="mini" data-edit="${e.id}">Editar</button>
+            <button class="mini danger" data-delete="${e.id}">Excluir</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('[data-delete]').forEach(btn => btn.onclick = () => deleteExpense(btn.dataset.delete));
+    document.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => editExpense(btn.dataset.edit));
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  }
+
+  function formatDate(iso){
+    const [y,m,d] = iso.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString('pt-BR');
+  }
+
+  function deleteExpense(id){
+    if(!confirm('Excluir este gasto?')) return;
+    expenses = expenses.filter(e => e.id !== id);
+    save();
+  }
+
+  function editExpense(id){
+    const e = expenses.find(x => x.id === id);
+    if(!e) return;
+    $('product').value = e.product;
+    $('amount').value = e.amount.toFixed(2).replace('.',',');
+    $('payment').value = e.payment;
+    $('category').value = e.category;
+    $('date').value = e.date;
+    expenses = expenses.filter(x => x.id !== id);
+    save();
+    showView('homeView');
+    $('product').focus();
+  }
+
+  function saveExpense(){
+    const product = normalizeText($('product').value);
+    const amount = parseCurrency($('amount').value);
+    const date = $('date').value;
+    const payment = $('payment').value;
+    const category = $('category').value;
+
+    if(!product) return alert('Digite o produto ou a descrição.');
+    if(amount <= 0) return alert('Digite um valor maior que zero.');
+    if(!date) return alert('Selecione a data.');
+
+    expenses.push({
+      id: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()),
+      product, amount, payment, category, date,
+      createdAt: new Date().toISOString()
+    });
+
+    $('product').value = '';
+    $('amount').value = '';
+    $('date').value = localISO();
+    save();
+    checkLimit();
+    $('product').focus();
+  }
+
+  async function checkLimit(){
+    if(!settings.limit || settings.limit <= 0) return;
+    const today = localISO();
+    let total = 0;
+    let label = '';
+
+    if(settings.period === 'day'){
+      total = sum(expenses.filter(e => e.date === today));
+      label = 'diário';
+    } else if(settings.period === 'year'){
+      total = sum(expenses.filter(e => yearKey(e.date) === yearKey(today)));
+      label = 'anual';
+    } else {
+      total = sum(expenses.filter(e => monthKey(e.date) === monthKey(today)));
+      label = 'mensal';
+    }
+
+    if(total >= settings.limit){
+      const message = `Seu gasto ${label} chegou a ${money.format(total)}. Limite configurado: ${money.format(settings.limit)}.`;
+      alert(message);
+
+      if('Notification' in window){
+        if(Notification.permission === 'default'){
+          try { await Notification.requestPermission(); } catch {}
+        }
+        if(Notification.permission === 'granted'){
+          new Notification('Limite de gastos atingido', { body: message, icon:'icon.svg' });
+        }
+      }
+    }
+  }
+
+  function renderCalendar(){
+    const y = calendarDate.getFullYear();
+    const m = calendarDate.getMonth();
+    $('calendarTitle').textContent = monthFmt.format(calendarDate);
+    const first = new Date(y,m,1);
+    const start = new Date(y,m,1-first.getDay());
+    const today = localISO();
+    const cells = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d => `<div class="dow">${d}</div>`);
+
+    for(let i=0;i<42;i++){
+      const d = new Date(start);
+      d.setDate(start.getDate()+i);
+      const iso = localISO(d);
+      const total = sum(byDate(iso));
+      const classes = [
+        'day',
+        d.getMonth() !== m ? 'muted' : '',
+        iso === today ? 'today' : '',
+        total > 0 ? 'has-expense' : ''
+      ].filter(Boolean).join(' ');
+      cells.push(`
+        <button class="${classes}" data-day="${iso}">
+          <span class="day-num">${d.getDate()}</span>
+          <span class="day-total">${total ? money.format(total) : ''}</span>
+        </button>
+      `);
+    }
+    $('calendarGrid').innerHTML = cells.join('');
+    $('calendarMonthTotal').textContent = money.format(sum(expenses.filter(e => monthKey(e.date) === `${y}-${String(m+1).padStart(2,'0')}`)));
+
+    document.querySelectorAll('[data-day]').forEach(btn => btn.onclick = () => openDay(btn.dataset.day));
+  }
+
+  function openDay(date){
+    const list = byDate(date).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+    $('dayDialogTitle').textContent = `${formatDate(date)} · ${money.format(sum(list))}`;
+    $('dayDialogList').innerHTML = list.length ? list.map(e => `
+      <div class="expense">
+        <div>
+          <div class="expense-title">${escapeHtml(e.product)}</div>
+          <div class="expense-meta">${escapeHtml(e.category)} · ${escapeHtml(e.payment)}</div>
+        </div>
+        <div class="expense-value">${money.format(e.amount)}</div>
+      </div>
+    `).join('') : '<div class="empty">Nenhum gasto neste dia.</div>';
+    $('dayDialog').showModal();
+  }
+
+  function renderYears(){
+    const current = new Date().getFullYear();
+    const years = new Set(expenses.map(e => Number(yearKey(e.date))));
+    for(let y=current-5;y<=current+1;y++) years.add(y);
+    const selected = Number($('reportYear').value) || current;
+    $('reportYear').innerHTML = [...years].sort((a,b)=>b-a).map(y => `<option ${y===selected?'selected':''}>${y}</option>`).join('');
+  }
+
+  function renderReports(){
+    renderYears();
+    const selectedMonth = $('reportMonth').value || localISO().slice(0,7);
+    const selectedYear = $('reportYear').value || String(new Date().getFullYear());
+
+    const monthItems = expenses.filter(e => monthKey(e.date) === selectedMonth);
+    const yearItems = expenses.filter(e => yearKey(e.date) === selectedYear);
+
+    $('reportMonthTotal').textContent = money.format(sum(monthItems));
+    $('reportYearTotal').textContent = money.format(sum(yearItems));
+    $('grandTotal').textContent = money.format(sum(expenses));
+
+    renderBars('categoryReport', groupBy(yearItems,'category'));
+    renderBars('paymentReport', groupBy(yearItems,'payment'));
+  }
+
+  function groupBy(list, field){
+    const map = {};
+    list.forEach(e => map[e[field]] = (map[e[field]] || 0) + e.amount);
+    return Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  }
+
+  function renderBars(id, rows){
+    const root = $(id);
+    if(!rows.length){ root.innerHTML = '<div class="empty">Sem dados no período.</div>'; return; }
+    const max = Math.max(...rows.map(r=>r[1]));
+    root.innerHTML = rows.map(([label,value]) => `
+      <div class="bar-row">
+        <div class="bar-label"><span>${escapeHtml(label)}</span><strong>${money.format(value)}</strong></div>
+        <div class="bar"><div style="width:${Math.max(3,(value/max)*100)}%"></div></div>
+      </div>
+    `).join('');
+  }
+
+  function renderSettings(){
+    $('limitPeriod').value = settings.period || 'month';
+    $('spendingLimit').value = settings.limit ? Number(settings.limit).toFixed(2).replace('.',',') : '';
+  }
+
+  function saveSettings(){
+    settings.period = $('limitPeriod').value;
+    settings.limit = parseCurrency($('spendingLimit').value);
+    saveSettingsData();
+    alert('Limite salvo.');
+  }
+
+  function exportCsv(){
+    const header = ['Produto','Valor','Pagamento','Categoria','Data','Criado em'];
+    const rows = expenses.map(e => [e.product,e.amount.toFixed(2),e.payment,e.category,e.date,e.createdAt]);
+    const csv = '\uFEFF' + [header,...rows].map(row => row.map(csvEscape).join(';')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `diario-financeiro-${localISO()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function parseCsvLine(line){
+    const out=[]; let cur=''; let quoted=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(c === '"'){
+        if(quoted && line[i+1] === '"'){ cur+='"'; i++; }
+        else quoted=!quoted;
+      } else if(c === ';' && !quoted){ out.push(cur); cur=''; }
+      else cur+=c;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function importCsv(file){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const text = String(reader.result).replace(/^\uFEFF/,'');
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if(lines.length < 2) throw new Error('Arquivo vazio');
+        const imported = lines.slice(1).map(line => {
+          const [product,value,payment,category,date,createdAt] = parseCsvLine(line);
+          return {
+            id: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()),
+            product: normalizeText(product),
+            amount: parseCurrency(value),
+            payment: normalizeText(payment) || 'Outro',
+            category: normalizeText(category) || 'Outros',
+            date: normalizeText(date),
+            createdAt: normalizeText(createdAt) || new Date().toISOString()
+          };
+        }).filter(e => e.product && e.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(e.date));
+        expenses = [...expenses, ...imported];
+        save();
+        alert(`${imported.length} gasto(s) importado(s).`);
+      } catch(err){
+        alert('Não foi possível importar o CSV.');
+      }
+    };
+    reader.readAsText(file,'UTF-8');
+  }
+
+  function showView(viewId){
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === viewId));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+    if(viewId === 'calendarView') renderCalendar();
+    if(viewId === 'reportsView') renderReports();
+    if(viewId === 'settingsView') renderSettings();
+  }
+
+  function renderAll(){
+    renderSummary();
+    renderList();
+    renderCalendar();
+    renderReports();
+  }
+
+  $('saveExpense').onclick = saveExpense;
+  $('prevMonth').onclick = () => { calendarDate.setMonth(calendarDate.getMonth()-1); renderCalendar(); };
+  $('nextMonth').onclick = () => { calendarDate.setMonth(calendarDate.getMonth()+1); renderCalendar(); };
+  $('reportMonth').onchange = renderReports;
+  $('reportYear').onchange = renderReports;
+  $('saveSettings').onclick = saveSettings;
+  $('exportCsv').onclick = exportCsv;
+  $('importCsvBtn').onclick = () => $('importCsv').click();
+  $('importCsv').onchange = e => e.target.files[0] && importCsv(e.target.files[0]);
+  $('deleteAll').onclick = () => {
+    if(confirm('Apagar todos os gastos? Esta ação não pode ser desfeita.')){
+      expenses = [];
+      save();
+    }
+  };
+  $('clearFiltersBtn').onclick = () => { filteredDate = null; renderList(); };
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => showView(btn.dataset.view));
+
+  $('todayLabel').textContent = dateFmt.format(new Date());
+  $('date').value = localISO();
+  $('reportMonth').value = localISO().slice(0,7);
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('installBtn').hidden = false;
+  });
+
+  $('installBtn').onclick = async () => {
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    $('installBtn').hidden = true;
+  };
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
